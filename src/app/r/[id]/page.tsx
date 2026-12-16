@@ -1,0 +1,10 @@
+import { notFound } from "next/navigation";
+import { getReport } from "@/lib/report-store";
+
+export const instant = false;
+
+export default async function ReportPage({ params }: { params: Promise<{ id: string }> }) {
+  const report = getReport((await params).id);
+  if (!report) notFound();
+  return <main className="mx-auto min-h-screen w-full max-w-4xl px-6 py-16"><p className="font-semibold uppercase tracking-[0.2em] text-indigo-600">TokenDiet report</p><h1 className="mt-4 text-5xl font-black tracking-tight text-slate-950">Your monthly AI spend is ${report.cost.monthlyCost.toFixed(2)}.</h1><p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">{report.summary}</p><div className="mt-10 grid gap-5 sm:grid-cols-3"><div className="rounded-2xl bg-slate-950 p-5 text-white"><p className="text-sm text-slate-300">Annual cost</p><strong className="mt-2 block text-3xl">${report.cost.annualCost.toFixed(2)}</strong></div><div className="rounded-2xl bg-indigo-50 p-5 text-indigo-950"><p className="text-sm">Input tokens/month</p><strong className="mt-2 block text-3xl">{report.cost.inputTokens.toLocaleString()}</strong></div><div className="rounded-2xl bg-emerald-50 p-5 text-emerald-950"><p className="text-sm">Recommended plan</p><strong className="mt-2 block text-3xl">{report.recommendedTier.name}</strong></div></div><section className="mt-12"><h2 className="text-2xl font-bold">Highest-impact levers</h2><div className="mt-5 grid gap-4">{report.levers.map((lever) => <article key={lever.id} className="rounded-2xl border border-slate-200 p-5"><div className="flex justify-between gap-4"><h3 className="font-bold">{lever.title}</h3><span className="font-semibold text-emerald-700">Save ~${lever.estimatedMonthlySaving.toFixed(2)}/mo</span></div><p className="mt-2 text-slate-600">{lever.description}</p></article>)}</div></section><p className="mt-10 text-sm text-slate-500">Pricing source for {report.modelName}: <a className="underline" href={report.modelSource}>{report.modelSource}</a></p></main>;
+}
